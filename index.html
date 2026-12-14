@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#2563eb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="常用語">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>常用語</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:#f2f4f7;color:#111;padding:env(safe-area-inset-top) 12px calc(96px + env(safe-area-inset-bottom)) 12px}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 2px 10px}
+h1{font-size:22px;margin:0}
+.hbtn{border:0;background:#e5e7eb;border-radius:10px;padding:9px 14px;font-size:15px}
+.hbtn.on{background:#2563eb;color:#fff}
+.hint{font-size:13px;color:#6b7280;margin:0 2px 10px}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card.tap:active{background:#eef4ff}
+.title{font-weight:700;font-size:16px;margin-bottom:6px}
+.body{white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.55;color:#333;max-height:6.2em;overflow:hidden;position:relative}
+.card.open .body{max-height:none}
+.more{border:0;background:none;color:#2563eb;font-size:13px;padding:6px 0 0}
+.tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.tools button{flex:1;min-width:60px;border:0;border-radius:10px;padding:11px 6px;font-size:15px;background:#e5e7eb}
+.tools .del{background:#fee2e2;color:#b91c1c}
+.tools button:disabled{opacity:.35}
+.copybtn{display:block;width:100%;margin-top:10px;border:0;border-radius:10px;padding:12px;font-size:16px;background:#2563eb;color:#fff}
+.fab{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));display:none;gap:8px}
+.fab.show{display:flex}
+.fab button{flex:1;border:0;border-radius:12px;padding:14px 6px;font-size:16px;color:#fff;background:#16a34a;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.fab button.alt{background:#4b5563}
+#toast{position:fixed;left:50%;top:calc(18px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-20px);background:#111;color:#fff;padding:10px 20px;border-radius:22px;font-size:15px;opacity:0;pointer-events:none;transition:.2s;z-index:50}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:40;align-items:flex-end}
+.sheet.show{display:flex}
+.panel{background:#fff;width:100%;border-radius:18px 18px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.panel h2{font-size:18px;margin:0 0 10px}
+input,textarea{width:100%;font-size:16px;padding:10px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:10px;font-family:inherit}
+textarea{height:240px}
+textarea.small{height:130px}
+.row{display:flex;gap:8px}
+.row button{flex:1;border:0;border-radius:10px;padding:13px;font-size:16px;background:#e5e7eb}
+.row .pri{background:#2563eb;color:#fff}
+.empty{text-align:center;color:#6b7280;padding:40px 0}
+label.file{display:block;text-align:center;background:#e5e7eb;border-radius:10px;padding:13px;font-size:16px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>📋 常用語</h1>
+  <button class="hbtn" id="modeBtn">管理</button>
+</header>
+<p class="hint" id="hint">點一下卡片就會複製。</p>
+<div id="list"></div>
+<div class="fab" id="fab">
+  <button id="addBtn">＋ 新增</button>
+  <button class="alt" id="backupBtn">備份／還原</button>
+</div>
+<div id="toast">已複製</div>
+
+<div class="sheet" id="editSheet"><div class="panel">
+  <h2 id="editHead">編輯常用語</h2>
+  <input id="eTitle" placeholder="標題" autocomplete="off">
+  <textarea id="eBody" placeholder="內容"></textarea>
+  <div class="row"><button id="eCancel">取消</button><button class="pri" id="eSave">儲存</button></div>
+</div></div>
+
+<div class="sheet" id="backupSheet"><div class="panel">
+  <h2>備份／還原</h2>
+  <div class="row" style="margin-bottom:10px"><button class="pri" id="exportBtn">匯出備份檔</button><button id="exportCopyBtn">複製備份文字</button></div>
+  <label class="file">選擇備份檔匯入<input type="file" id="importFile" accept=".json,application/json,text/plain" hidden></label>
+  <textarea class="small" id="importText" placeholder="或把備份文字貼在這裡，再按「匯入貼上的文字」"></textarea>
+  <div class="row" style="margin-bottom:10px"><button id="importTextBtn">匯入貼上的文字</button></div>
+  <div class="row" style="margin-bottom:10px"><button id="resetBtn">還原預設常用語</button></div>
+  <p class="hint">匯入會取代目前全部常用語。資料只存在這支手機的瀏覽器裡，清除網站資料就會不見，請定期備份。</p>
+  <div class="row"><button id="bClose">關閉</button></div>
+</div></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='changyongyu_phrases_v1';
+var SEED=[{"t":"初次詢問（問型號＋故障）","b":"你好，請問是什麼型號機種耳機、喇叭？故障狀況？"},{"t":"寄件說明","b":"麻煩將物件打包，包裹内留紙條註明與我聯繫的\n平台暱稱FB/Gmail/Line @ID帳號名稱與聯絡電話 \n例如FB@王小明 09xx xxx xxx\n\n麻煩寄送到超商店到店，如需宅配郵寄再另行告知\n1.  7-11星都心門市 店號：195287\n2. 全家竹東新市店 店號：025573\n\n收件人姓名 蕭大森 0921609690\n\n修耳機的客戶麻煩整組寄過來，修好才能測試\n並留紙條告知修哪一耳\n\n最後再提醒 包裹裡面留紙條 、留紙條、留紙條\n寫ID很重要所以說三次，不然會不知道是誰寄的"},{"t":"宅配寄件說明","b":"麻煩將物件打包，包裹内留紙條註明與我聯繫的\n平台暱稱FB/Gmail/Line @ID帳號名稱與聯絡電話 \n例如FB@王小明 09xx xxx xxx\n\n麻煩寄送到地址\n新竹縣竹東鎮光明路126巷65弄23號13樓\n\n收件人姓名 蕭大森 0921609690\n\n\n最後再提醒 包裹裡面留紙條 、留紙條、留紙條\n很重要所以說三次，不然會不知道是誰寄的"},{"t":"Kilburn 2 無法充電／無法開機報價","b":"Kliburn 2 無法充電 無法開機常見問題有兩種\n1.電池故障 更換電池$2000\n2.主機板故障 維修$2500\n運費+60"},{"t":"主機板充電迴路修好通知＋電池升級","b":"你好，你這台 是主機板充電迴路 故障，維修費用$2500，目前充電迴路已經維修好了\n\n電池電力有比較低，但應該可以回充\n可以考慮不用換\n\n如果要順便一起換大容量電池 7000mAh(原廠5200mAh) 電池部分可以優惠算$1500"},{"t":"充電無燈主機板故障報價＋電池升級","b":"你好，你這台充電無燈主機板故障，維修費用$3500\n\n拆開確認電池有電壓些許壓差 電量比較低 應該可以回充，原廠容量2600mAh，健康度下降 電池部分$1800\n\n如果要順便更換大容量電池3500mAh ,一起處理算$5000給你"},{"t":"匯款資料","b":"麻煩轉帳至台新銀行(812)帳號是28881001196192\n或是街口轉帳 輸入手機號碼 0921609690"}];
+var data=load();
+var manage=false, cur=-1, openSet={};
+function clone(x){return JSON.parse(JSON.stringify(x));}
+function valid(a){return Array.isArray(a)&&a.every(function(p){return p&&typeof p.t==='string'&&typeof p.b==='string';});}
+function load(){
+  try{var raw=localStorage.getItem(KEY);if(raw){var a=JSON.parse(raw);if(valid(a))return a;}}catch(e){}
+  var s=clone(SEED);try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}return s;
+}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){toast('儲存失敗');}}
+function $(id){return document.getElementById(id);}
+function esc(s){return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(m){var el=$('toast');el.textContent=m;el.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){el.classList.remove('show');},1300);}
+function fallbackCopy(t){
+  var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');
+  a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';
+  document.body.appendChild(a);a.focus();a.select();a.setSelectionRange(0,t.length);
+  var ok=false;try{ok=document.execCommand('copy');}catch(e){}
+  a.remove();return ok;
+}
+function copyText(t,msg){
+  var done=function(){toast(msg||'已複製');};
+  var fail=function(){if(fallbackCopy(t))done();else toast('複製失敗，請長按文字手動複製');};
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,fail);}else fail();
+}
+function render(){
+  var l=$('list');
+  $('modeBtn').textContent=manage?'完成':'管理';
+  $('modeBtn').className='hbtn'+(manage?' on':'');
+  $('fab').className='fab'+(manage?' show':'');
+  $('hint').textContent=manage?'管理模式：可編輯、刪除、調整順序、備份。':'點一下卡片就會複製。';
+  if(!data.length){l.innerHTML='<div class="empty">目前沒有常用語。<br>按「管理」再按「＋ 新增」。</div>';return;}
+  l.innerHTML=data.map(function(p,i){
+    var o=openSet[i]?' open':'';
+    var h='<div class="card'+(manage?'':' tap')+o+'" data-i="'+i+'"><div class="title">'+esc(p.t)+'</div><div class="body">'+esc(p.b)+'</div>';
+    h+='<button class="more" data-a="more" data-i="'+i+'">'+(openSet[i]?'收合':'展開全文')+'</button>';
+    if(manage){
+      h+='<div class="tools"><button data-a="up" data-i="'+i+'"'+(i===0?' disabled':'')+'>↑</button><button data-a="down" data-i="'+i+'"'+(i===data.length-1?' disabled':'')+'>↓</button><button data-a="edit" data-i="'+i+'">編輯</button><button class="del" data-a="del" data-i="'+i+'">刪除</button></div>';
+    }else{
+      h+='<button class="copybtn" data-a="copy" data-i="'+i+'">複製</button>';
+    }
+    return h+'</div>';
+  }).join('');
+}
+function move(i,d){var j=i+d;if(j<0||j>=data.length)return;var x=data[i];data[i]=data[j];data[j]=x;openSet={};store();render();}
+function openEdit(i){
+  cur=i;$('editHead').textContent=i<0?'新增常用語':'編輯常用語';
+  $('eTitle').value=i<0?'':data[i].t;$('eBody').value=i<0?'':data[i].b;
+  $('editSheet').classList.add('show');
+}
+function closeEdit(){$('editSheet').classList.remove('show');}
+function save(){
+  var t=$('eTitle').value.trim()||'未命名',b=$('eBody').value;
+  if(cur<0)data.push({t:t,b:b});else data[cur]={t:t,b:b};
+  store();closeEdit();render();toast('已儲存');
+}
+function del(i){if(confirm('確定刪除「'+data[i].t+'」？')){data.splice(i,1);openSet={};store();render();}}
+$('list').addEventListener('click',function(e){
+  var b=e.target.closest('[data-a]');
+  if(b){
+    e.stopPropagation();
+    var i=+b.getAttribute('data-i'),a=b.getAttribute('data-a');
+    if(a==='more'){openSet[i]=!openSet[i];render();}
+    else if(a==='copy')copyText(data[i].b);
+    else if(a==='up')move(i,-1);
+    else if(a==='down')move(i,1);
+    else if(a==='edit')openEdit(i);
+    else if(a==='del')del(i);
+    return;
+  }
+  var c=e.target.closest('.card.tap');
+  if(c)copyText(data[+c.getAttribute('data-i')].b);
+});
+$('modeBtn').onclick=function(){manage=!manage;render();};
+$('addBtn').onclick=function(){openEdit(-1);};
+$('eCancel').onclick=closeEdit;$('eSave').onclick=save;
+$('backupBtn').onclick=function(){$('backupSheet').classList.add('show');};
+$('bClose').onclick=function(){$('backupSheet').classList.remove('show');};
+function backupObj(){return {app:'changyongyu',version:1,exportedAt:new Date().toISOString(),phrases:data.map(function(p){return {title:p.t,body:p.b};})};}
+function backupText(){return JSON.stringify(backupObj(),null,2);}
+$('exportBtn').onclick=function(){
+  var txt=backupText(),d=new Date(),p=function(n){return (n<10?'0':'')+n;};
+  var name='常用語備份-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'.json';
+  try{
+    var blob=new Blob([txt],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(u);},4000);
+    toast('已匯出備份檔');
+  }catch(e){copyText(txt,'已複製備份文字');}
+};
+$('exportCopyBtn').onclick=function(){copyText(backupText(),'已複製備份文字');};
+function doImport(txt){
+  var o;try{o=JSON.parse(txt);}catch(e){toast('檔案格式不對');return;}
+  var arr=Array.isArray(o)?o:(o&&o.phrases);
+  if(!Array.isArray(arr)){toast('找不到常用語資料');return;}
+  var out=arr.map(function(p){return {t:String(p.title!==undefined?p.title:p.t),b:String(p.body!==undefined?p.body:p.b)};});
+  if(!out.length||!confirm('匯入 '+out.length+' 則，會取代目前全部常用語，確定嗎？'))return;
+  data=out;openSet={};store();render();$('backupSheet').classList.remove('show');toast('已匯入 '+out.length+' 則');
+}
+$('importFile').onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){doImport(String(r.result));};r.readAsText(f);e.target.value='';};
+$('importTextBtn').onclick=function(){var t=$('importText').value.trim();if(!t){toast('請先貼上備份文字');return;}doImport(t);$('importText').value='';};
+$('resetBtn').onclick=function(){if(confirm('會用預設的 '+SEED.length+' 則取代目前全部常用語，確定嗎？')){data=clone(SEED);openSet={};store();render();toast('已還原預設');}};
+render();
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+})();
+</script>
+</body>
+</html>
